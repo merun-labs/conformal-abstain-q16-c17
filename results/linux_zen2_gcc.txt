@@ -1,0 +1,21 @@
+BOUNDARY_GUARDS=4/4 FUZZ_L2=10000/10000
+ALPHA=0.1000 qhat_q16=33290 (0.50797 vs fp64=0.50797) | cov=89.68% auto=92.01% SER=2.8801% amb=64 ood=1534
+ALPHA=0.0500 qhat_q16=38385 (0.58571 vs fp64=0.58571) | cov=95.37% auto=93.25% SER=1.1528% amb=638 ood=711
+ALPHA=0.0100 qhat_q16=41983 (0.64061 vs fp64=0.64061) | cov=99.28% auto=94.43% SER=0.1588% amb=1001 ood=113
+MC_AUDIT_OK n_cal=2000 n_test=20000 fnv64=0x406f160a334b9664
+ABBA r=01 base_ns=109557.78 cand_ns=6546.29 ratio=16.7359
+ABBA r=02 base_ns=109080.18 cand_ns=6484.10 ratio=16.8227
+ABBA r=03 base_ns=109292.25 cand_ns=6393.49 ratio=17.0943
+ABBA r=04 base_ns=108793.67 cand_ns=6399.77 ratio=16.9996
+ABBA r=05 base_ns=109025.68 cand_ns=6527.70 ratio=16.7020
+ABBA r=06 base_ns=108908.19 cand_ns=6382.72 ratio=17.0630
+ABBA r=07 base_ns=108363.65 cand_ns=6555.67 ratio=16.5297
+ABBA r=08 base_ns=108765.53 cand_ns=6246.33 ratio=17.4127
+ABBA r=09 base_ns=109827.51 cand_ns=6419.08 ratio=17.1095
+ABBA r=10 base_ns=110427.54 cand_ns=6542.21 ratio=16.8792
+ABBA r=11 base_ns=109159.52 cand_ns=6539.37 ratio=16.6927
+ABBA r=12 base_ns=109314.41 cand_ns=6524.06 ratio=16.7556
+ABBA r=13 base_ns=109367.83 cand_ns=6483.30 ratio=16.8692
+ABBA r=14 base_ns=109301.46 cand_ns=6388.73 ratio=17.1085
+ABBA r=15 base_ns=109238.43 cand_ns=6417.65 ratio=17.0216
+SINK=0x00000001d4912000

@@ -1,0 +1,31 @@
+{
+  "title": "conformal-abstain-q16-c17: Selective Abstention and Split Conformal Calibration in Division-Free Q16.16 ISO C17 and Z3",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Morbeck, R.",
+      "affiliation": "Merun Labs, Brasília, DF, Brazil",
+      "orcid": "0009-0009-8291-4263"
+    }
+  ],
+  "keywords": [
+    "Conformal Prediction",
+    "Selective Abstention",
+    "Finite-Sample Coverage",
+    "Fixed-Point Q16.16",
+    "Radix Sort",
+    "Z3 SMT",
+    "ISO C17"
+  ],
+  "description": "Auditable human-in-the-loop document pipelines require selective abstention with finite-sample error guarantees rather than heuristic confidence thresholds. Standard split-conformal implementations rely on FP64 arithmetic and O(n log n) qsort, introducing cross-libc nondeterminism and floating-point drift. We implement exact split-conformal calibration and singleton selective abstention in a strictly Zero-FP, division-free, zero-malloc ISO C17 translation unit over Q0.16 scores using shift-ceiling finite-sample rank k = ((n+1)(65536 - alpha_q16) + 65535) >> 16 and a 2-pass base-256 LSD radix sort (1 KiB stack histogram). Six Z3 5.5.0 proofs (2 SAT + 4 UNSAT) expose naive under-coverage/32-bit wrap bugs and prove shift-ceil exactness, finite-sample coverage >= 1-alpha, small-n fallback, and singleton abstention soundness. Over 20,000 test cases (N_cal=2,000), q_hat matches FP64 bit-for-bit across alpha in {0.10, 0.05, 0.01}, reaching 99.28% coverage and 0.1588% selective error rate at alpha=0.01. Six-class ISA Gate v1.2 certifies 0 FP/FMA/DIV/CHK/EVEX on MSVC 19.50 and GCC 13.3.0 (0x406f160a334b9664), with 21.87x speedup on MSVC (rIQR 2.08%) and 16.88x on GCC (rIQR 2.12%).",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/merun-labs/conformal-abstain-q16-c17",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

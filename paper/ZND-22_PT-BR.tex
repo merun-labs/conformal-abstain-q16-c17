@@ -1,0 +1,147 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[ptbr]{merun_paper}
+
+\papercode{ZND-22}
+\paperversion{v1.0}
+\paperdate{29 de dezembro de 2026}
+\paperdoi{Artefato v1.0 $\cdot$ ORCID: 0009-0009-8291-4263}
+\papersubtitle{Posto Finito Exato por Deslocamento, Calibra\c{c}\~ao Radix Est\'atica em 2 Passagens, Provas \texttt{Z3} e ABBA Inter-SO}
+
+\begin{document}
+\emergencystretch=2.5em
+\setlength{\intextsep}{4pt}\setlength{\textfloatsep}{5pt}\setlength{\parskip}{3pt}
+
+\makepapertitle
+  {Absten\c{c}\~ao Seletiva e Calibra\c{c}\~ao Conformal em Ponto Fixo \texttt{Q16.16} Sem Divis\~ao em ISO C17 e \texttt{Z3}}
+  {Predi\c{c}\~ao Conformal, Absten\c{c}\~ao Seletiva, Cobertura Finita, Ponto Fixo Q16.16, Radix Sort, Z3 SMT, ISO C17}
+  {High-stakes document auditing pipelines require selective abstention with distribution-free finite-sample coverage guarantees rather than ad-hoc confidence cutoffs. Standard split-conformal libraries rely on \texttt{FP64} arithmetic and $O(n\log n)$ \texttt{qsort}, risking cross-libc non-determinism and floating-point rounding drift. We present a strictly Zero-FP, division-free, zero-malloc ISO C17 translation unit implementing exact \texttt{Q0.16} split-conformal calibration via shift-ceiling rank $k = ((n+1)(65{,}536-\alpha_{q16})+65{,}535)\gg 16$ and a 2-pass base-256 LSD radix sort ($1\,\text{KiB}$ stack counts), paired with singleton selective abstention ($|C(x)| \neq 1 \Rightarrow \text{ABSTAIN}$). Six \texttt{Z3 5.5.0} proofs (\texttt{2 SAT + 4 UNSAT}) expose naive under-coverage and 32-bit overflow defects while proving shift-ceil exactness, universal finite-sample coverage $k/(n+1) \ge 1-\alpha$, small-$n$ fallback, and set-abstention soundness. Across $20{,}000$ exchangeable test cases ($N_{\text{cal}}=2{,}000$), $\hat{q}_\alpha$ matches \texttt{FP64} bit-for-bit at $\alpha \in \{0.10,\; 0.05,\; 0.01\}$, attaining $99.28\%$ coverage and $0.1588\%$ selective error rate at $\alpha=0.01$. Six-class \texttt{ISA Gate v1.2} certifies \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} on \texttt{MSVC 19.50} and \texttt{GCC 13.3.0} (\texttt{FNV-64 = 0x406f160a334b9664}), achieving \textbf{$21.87\times$} calibration speedup on MSVC ($\text{rIQR}=2.08\%$) and \textbf{$16.88\times$} on GCC ($\text{rIQR}=2.12\%$).}
+  {Esteiras de auditoria documental de alto risco exigem absten\c{c}\~ao seletiva com garantias de cobertura em amostra finita em vez de limiares emp\'iricos de confian\c{c}a. Implementa\c{c}\~oes usuais de predi\c{c}\~ao conformal \emph{split} dependem de \texttt{FP64} e \texttt{qsort} $O(n\log n)$, sujeitas \`a deriva de arredondamento. Apresentamos uma unidade ISO C17 estritamente Zero-FP, sem divis\~ao e sem \texttt{malloc} que executa calibra\c{c}\~ao conformal \texttt{Q0.16} exata via posto por deslocamento $k = ((n+1)(65.536-\alpha_{q16})+65.535)\gg 16$ e ordena\c{c}\~ao radix LSD em 2 passagens (base 256, $1\,\text{KiB}$ na pilha), acoplada \`a absten\c{c}\~ao seletiva por conjunto unit\'ario ($|C(x)| \neq 1 \Rightarrow \text{ABSTEN\c{C}\~AO}$). Seis provas \texttt{Z3 5.5.0} (\texttt{2 SAT + 4 UNSAT}) exibem subcobertura ing\^enua e estouro de 32 bits, e provam exatid\~ao do teto sem divis\~ao, cobertura finita $k/(n+1) \ge 1-\alpha$, recuo em $n$ pequeno e solidez da absten\c{c}\~ao. Sobre $20.000$ casos ($N_{\text{cal}}=2.000$), $\hat{q}_\alpha$ coincide com \texttt{FP64} em $\alpha \in \{0{,}10;\;0{,}05;\;0{,}01\}$, atingindo $99{,}28\%$ de cobertura e $0{,}1588\%$ de erro seletivo em $\alpha=0{,}01$. O \texttt{ISA Gate v1.2} certifica \textbf{\texttt{0 FP/FMA/DIV/CHK/EVEX}} em \texttt{MSVC 19.50} e \texttt{GCC 13.3.0} (\texttt{FNV-64 = 0x406f160a334b9664}), com acelera\c{c}\~ao de \textbf{$21{,}87\times$} no MSVC ($\text{rIQR}=2{,}08\%$) e \textbf{$16{,}88\times$} no GCC ($\text{rIQR}=2{,}12\%$).}
+  {Licenciado sob CC BY 4.0. Artefato complementar MIT em C17 + Z3 e edi\c{c}\~ao EN no mesmo reposit\'orio: \url{https://github.com/merun-labs/conformal-abstain-q16-c17}.}
+
+\section{Introdu\c{c}\~ao e Formula\c{c}\~ao do Problema}
+A predi\c{c}\~ao conformal \emph{split}~\cite{vovk2005algorithmic,angelopoulos2023gentle} transforma probabilidades de qualquer classificador caixa-preta em conjuntos $C(x)$ com garantia $\mathbb{P}(Y \in C(X)) \ge 1-\alpha$ sob permutabilidade. Em acervos p\'ublicos regulados, encaminhar $|C(x)|=1$ para resolu\c{c}\~ao autom\'atica e $|C(x)|\neq 1$ (ambiguidade $|C(x)|\ge 2$ ou fora de distribui\c{c}\~ao $|C(x)|=0$) para revis\~ao humana viabiliza supervis\~ao audit\'avel. Demonstramos sua realiza\c{c}\~ao exata sem ponto flutuante, divis\~ao em hardware ou \texttt{qsort}.
+
+\section{Projeto Determin\'istico ISO C17 Zero-FP e Provas \texttt{Z3 5.5.0}}
+\label{sec:design}
+A TU isolada (\texttt{src/conformal\_q16\_tu.c}) representa escores de n\~ao conformidade $s_i = 1 - p_{y_i}$ em inteiros \texttt{Q0.16} exatos em $[0;\, 65.536]$~\cite{morbeck2026znd12}. Como o denominador \'e $2^{16}$, o posto finito exato $k = \lceil (n+1)(1-\alpha) \rceil$ reduz-se a uma multiplica\c{c}\~ao em 64 bits e um deslocamento \`a direita sem \texttt{DIV}. A calibra\c{c}\~ao ordena os $n$ escores em tempo determin\'istico $O(n)$ via radix LSD de 2 passagens (base 256) com histograma de $1\,\text{KiB}$ na pilha---estritamente abaixo do limiar de $4\,\text{KiB}$ de sondagem de p\'agina~\cite{morbeck2026znd10}. A infer\^encia mede $|C(x)|$ em $O(K)$ compara\c{c}\~oes inteiras.
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:z3}
+{\footnotesize\textbf{Tabela~\thetable:} Su\'ite de verifica\c{c}\~ao formal \texttt{Z3 5.5.0} (\texttt{verify\_conformal\_z3.py}): \texttt{2 SAT + 4 UNSAT} em $2.351{,}6\,\text{ms}$~\cite{demoura2008z3}.\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{6.3cm}@{}}
+\toprule
+\# & Teorema / Defeito & Estado & Testemunha Concreta ou Invariante Provado \\
+\midrule
+P1 & Subcobertura quantil ing\^enuo & \texttt{SAT} & $n{=}10$: ing\^enuo $=9 < k_{\text{conf}}{=}11$ \\
+P2 & Estouro \texttt{uint32} do posto & \texttt{SAT} & $n{=}70.000$ estoura produto 32 b para $63.224.963$ \\
+P3 & Teto 32 b exato sem \texttt{DIV}/wrap & \texttt{UNSAT} & Teto exato e 0 wrap em $[1;\,2^{32}{-}2],\,\alpha_{q16}\in[1;\,65.535]$ \\
+P4 & Garantia cobertura finita & \texttt{UNSAT} & $k/(n{+}1) \ge (2^{16}{-}\alpha_{q16})/2^{16}$ em todo o dom\'inio \\
+P5 & Recuo conservador $n$ pequeno & \texttt{UNSAT} & $\alpha{\approx}0{,}01,\; n{\le}50 \Rightarrow k{=}n{+}1 \Rightarrow \hat{q}{=}1{,}0$ \\
+P6 & Solidez da absten\c{c}\~ao & \texttt{UNSAT} & Autorresolve $\iff |C(x)|{=}1$; OOD ($0$) / AMB ($\ge 2$) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\noindent\textbf{\texttt{ISA Gate v1.2} Est\'atico de Seis Classes e Paridade Bit a Bit Inter-SO.} A compila\c{c}\~ao da unidade de tradu\c{c}\~ao isolada (\path{src/conformal_q16_tu.c}) sob \texttt{MSVC 19.50} (\texttt{/O2 /std:c17 /W4 /WX /fp:precise}) e \texttt{GCC 13.3.0} (\texttt{-O2 -std=c17 -Wall -Wextra -Werror -ffp-contract=off}) concluiu com zero avisos e passou na auditoria est\'atica de seis classes~\cite{morbeck2026znd06} (\texttt{dumpbin /disasm} e \texttt{objdump -d -M intel}): \textbf{\texttt{0 FP / 0 FMA / 0 DIV / 0 CHK / 0 EVEX}} em ambos os compiladores ($n_{\mathrm{ABI}}=16/0$ movimenta\c{c}\~oes inteiras de 128 bits; pegada total \texttt{.text} nas 4 fun\c{c}\~oes: $919\,\text{B}$ MSVC, $1.063\,\text{B}$ GCC; $0$ aloca\c{c}\~oes de \emph{heap} na TU). Entre Windows~11 e Linux~WSL2 no mesmo sil\'icio AMD Zen~2, todos os autotestes adversariais/\emph{fuzz} \texttt{L2} passaram e o resumo determin\'istico coincidiu bit a bit (\texttt{FNV-64} \path{0x406f160a334b9664}).
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:mc}
+{\footnotesize\textbf{Tabela~\thetable:} Auditoria Monte Carlo de cobertura permut\'avel e absten\c{c}\~ao seletiva ($N_{\text{cal}}=2.000$, $N_{\text{test}}=20.000$, $K=4$).\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Alvo $\alpha$ & $\hat{q}_\alpha$ (\texttt{Q0.16} $\equiv$ \texttt{FP64}) & Cobertura & Autorresolv. & Erro Seletivo (SER) & Amb\'iguos & OOD \\
+\midrule
+$0{,}1000$ & $0{,}50797$ ($33.290$) & $89{,}68\%$ & $92{,}01\%$ & $2{,}8801\%$ & $64$ & $1.534$ \\
+$0{,}0500$ & $0{,}58571$ ($38.385$) & $95{,}37\%$ & $93{,}25\%$ & $1{,}1528\%$ & $638$ & $711$ \\
+\textbf{$0{,}0100$} & \textbf{$0{,}64061$} ($41.983$) & \textbf{$99{,}28\%$} & \textbf{$94{,}43\%$} & \textbf{$0{,}1588\%$} & $1.001$ & $113$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\section{Avalia\c{c}\~ao ABBA Inter-SO e An\'alise Microarquitetural}
+\label{sec:eval}
+A Tabela~\ref{tab:mc} confirma concord\^ancia exata entre os limiares \texttt{Q0.16} e \texttt{FP64} nos tr\^es n\'iveis de $\alpha$ (al\'em de \texttt{4/4} guardas \emph{fail-closed} de contorno para $n=\texttt{UINT32\_MAX},\,\alpha_{q16}=0$, \emph{aliasing} e \texttt{NULL} + \texttt{10.000/10.000} epis\'odios de \emph{fuzzing} \texttt{L2}), reduzindo o erro seletivo de $2{,}88\%$ ($\alpha=0{,}10$) para $0{,}1588\%$ ($\alpha=0{,}01$) com $94{,}43\%$ de autorresolu\c{c}\~ao. Avaliando a calibra\c{c}\~ao completa de $N_{\text{cal}}=2.000$ sob ABBA ($3.200$ passagens por meio-bloco ap\'os aquecimento garantindo janelas $> 18\,\text{ms}$, $r=15$, N\'ucleo~2), substituir \texttt{qsort} \texttt{FP64} $O(n\log n)$ pelo n\'ucleo radix $O(n)$ reduz a lat\^encia mediana de $140{,}5\,\mu\text{s}$ para \textbf{$6{,}42\,\mu\text{s}$} no MSVC (\textbf{$21{,}87\times$}, $\text{rIQR}=2{,}08\%$) e de $109{,}2\,\mu\text{s}$ para \textbf{$6{,}48\,\mu\text{s}$} no GCC WSL2 (\textbf{$16{,}88\times$}, $\text{rIQR}=2{,}12\%\le 5\%$, todos os $15/15$ pares $\ge 16{,}53\times$).
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\refstepcounter{table}\label{tab:abba}
+{\footnotesize\textbf{Tabela~\thetable:} Avalia\c{c}\~ao pareada ABBA inter-SO ($r{=}15$, N\'ucleo~2, AMD Ryzen 9 3950X Zen~2; Wilcoxon exato $2^{15}$ $p{=}6{,}10\times 10^{-5}$, $|\delta|{=}1{,}00$).\par}
+\vspace{2pt}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Compilador / SO & Base \texttt{p50} & Cand \texttt{p50} & Cand \texttt{max} & Raz\~ao Med. & IC 95\% Boot. & rIQR & \texttt{.text} (B) \\
+\midrule
+\texttt{MSVC 19.50} (Win 11) & $140.481{,}98$ & $6.418{,}73$ & $6.765{,}28$ & \textbf{$21{,}87\times$} & $[21{,}74;\,22{,}10]$ & $2{,}08\%$ & $919$ \\
+\texttt{GCC 13.3.0} (WSL2) & $109.238{,}43$ & $6.483{,}30$ & $6.555{,}67$ & \textbf{$16{,}88\times$} & $[16{,}76;\,17{,}09]$ & $2{,}12\%$ & $1.063$ \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\par\smallskip\noindent
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[font=\footnotesize\bfseries,anchor=west] at (0,35.0) {Lat\^encia Mediana ABBA Inter-SO (ns/cal., menor \'e melhor; AMD Zen~2, $r=15$)};
+  \draw[gray!60,thin] (0,6) -- (110,6);
+  \draw[gray!60,thin] (0,6) -- (0,30);
+  \fill[gray!65!black] (12,6) rectangle (28,27.5);
+  \node[font=\scriptsize,anchor=south] at (20,27.9) {140.482,0};
+  \fill[blue!65!black] (31,6) rectangle (47,7.0);
+  \node[font=\scriptsize,anchor=south] at (39,7.4) {6.418,7};
+  \node[font=\scriptsize,anchor=north] at (29.5,5.2) {MSVC 19.50 (Win 11)};
+
+  \fill[gray!65!black] (64,6) rectangle (80,22.72);
+  \node[font=\scriptsize,anchor=south] at (72,23.12) {109.238,4};
+  \fill[teal!70!black] (82,6) rectangle (98,7.0);
+  \node[font=\scriptsize,anchor=south] at (90,7.4) {6.483,3};
+  \node[font=\scriptsize,anchor=north] at (81.0,5.2) {GCC 13.3.0 (WSL2)};
+
+  \fill[gray!65!black] (113,25) rectangle (117,28); \node[font=\scriptsize,anchor=west] at (118,26.5) {Refer\^encia};
+  \fill[blue!65!black] (113,19) rectangle (117,22); \node[font=\scriptsize,anchor=west] at (118,20.5) {Zero-FP C17 (MSVC)};
+  \fill[teal!70!black] (113,13) rectangle (117,16); \node[font=\scriptsize,anchor=west] at (118,14.5) {Zero-FP C17 (GCC)};
+\end{tikzpicture}}
+\vspace{1pt}
+\refstepcounter{figure}\label{fig:abba}
+{\footnotesize\textbf{Figura~\thefigure:} Lat\^encia mediana pareada (ns/cal.) comparando a refer\^encia frente \`a TU ISO C17 Zero-FP isolada nos dois compiladores.\par}
+\end{minipage}
+\par\smallskip
+
+\section{Trabalhos Relacionados, Amea\c{c}as \`a Validade e Artefato}
+\noindent\textbf{Trabalhos Relacionados.} Vovk et~al.~\cite{vovk2005algorithmic} estabeleceram a predi\c{c}\~ao conformal, popularizada em fluxos caixa-preta por Angelopoulos e Bates~\cite{angelopoulos2023gentle}. Curvas de risco--cobertura em classifica\c{c}\~ao seletiva foram formalizadas por Geifman e El-Yaniv~\cite{geifman2017selective}. Nossa contribui\c{c}\~ao entrega uma implementa\c{c}\~ao ISO C17 Zero-FP sem divis\~ao provada em SMT e $>16\times$ mais r\'apida que \texttt{FP64 qsort}.
+
+\noindent\textbf{Amea\c{c}as \`a Validade.}
+\textbf{Construto:} As medidas avaliam lat\^encia determin\'istica em mem\'oria, caudas de pior bloco (\texttt{max}), paridade bit a bit e invariantes SMT, n\~ao E/S de disco ou rede.
+\textbf{Interna:} Ru\'ido DPC/DVFS do Windows e sobrecarga do rel\'ogio virtualizado no WSL2 s\~ao controlados por intercala\c{c}\~ao palindr\^omica ABBA ($r=15$), afinidade ao N\'ucleo~2, janelas de lote dimensionadas e barreiras anti-DCE~\cite{hoefler2015scientific,morbeck2026znd01,morbeck2026znd03}.
+\textbf{Externa:} Ambos os compiladores executaram sobre AMD Zen~2 x86-64; lat\^encias escalares em ARM64/RISC-V podem variar mantendo-se id\^entica a paridade inteira pela sem\^antica ISO C17.
+\textbf{Conclus\~ao:} ICs Bootstrap n\~ao param\'etricos ($B=4.000$), valores-$p$ exatos ($2^{15}$) de Wilcoxon sobre $\ln(B_i/C_i)$ e $\delta$ de Cliff dispensam hip\'oteses gaussianas; todas as dispers\~oes entre compiladores e sistemas operacionais s\~ao relatadas integralmente.
+
+{\raggedright\noindent\textbf{Ap\^endice de Artefato (AEC).} Reposit\'orio MIT: \url{https://github.com/merun-labs/conformal-abstain-q16-c17}. Cont\'em \path{src/conformal_q16_tu.c}, \path{src/bench_conformal.c}, \path{verify_conformal_z3.py}, \path{Makefile}, \path{build_msvc.bat} e logs est\'aticos/estat\'isticos em \path{results/}. A reprodu\c{c}\~ao em comando \'unico (\texttt{make test} no Linux, \path{build_msvc.bat} no Windows; requer \texttt{z3-solver}) conclui em $< 30\,\text{s}$, verificando os seis teoremas \texttt{Z3} (Tabela~\ref{tab:z3}), os autotestes adversariais/\emph{fuzz} \texttt{L2}, os $15$ pares ABBA das Tabelas~2--3 e da Figura~\ref{fig:abba}, e a paridade \texttt{FNV-64} (\path{0x406f160a334b9664}).\par}
+
+\begin{thebibliography}{99}
+\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{demoura2008z3} L.~de~Moura e N.~Bj{\o}rner, ``Z3: An Efficient SMT Solver'', em \emph{Proc.\ TACAS}, LNCS 4963, pp.~337--340, 2008.
+\bibitem{hoefler2015scientific} T.~Hoefler e R.~Belli, ``Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results'', em \emph{Proc.\ ACM/IEEE SC15}, pp.~1--12, 2015.
+\bibitem{morbeck2026znd01} R.~Morbeck, ``Um Protocolo Adversarial de Auditoria de Benchmarks para Sistemas C/SIMD de Baixo N\'ivel'', Merun Labs, Preprint T\'ecnico ZND-01, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294442}{\texttt{10.5281/zenodo.25294442}}.
+\bibitem{morbeck2026znd03} R.~Morbeck, ``Reprodutibilidade Estat\'istica sob Ru\'ido de Escalonador: Afinidade de N\'ucleo, Caudas (p50/p99 vs.\ IQR) e Colapso Param\'etrico entre Windows e Linux'', Merun Labs, Preprint T\'ecnico ZND-03, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305914}{\texttt{10.5281/zenodo.25305914}}.
+\bibitem{morbeck2026znd06} R.~Morbeck, ``Port\~oes Est\'aticos de Assembly (ISA Gates) para Reprodutibilidade Bit-Exata em Bibliotecas C17 Zero-FP'', Merun Labs, Preprint T\'ecnico ZND-06, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25294687}{\texttt{10.5281/zenodo.25294687}}.
+\bibitem{morbeck2026znd10} R.~Morbeck, ``Arenas Lineares Est\'aticas (Zero-Malloc) e Disciplina de Pilha $<4\,\text{KiB}$ (\_\_chkstk) em ISO C17'', Merun Labs, Preprint T\'ecnico ZND-10, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305934}{\texttt{10.5281/zenodo.25305934}}.
+\bibitem{morbeck2026znd12} R.~Morbeck, ``Aritm\'etica de Ponto Fixo Saturante Q16.16 Formalmente Verificada em ISO C17 com Provas Z3'', Merun Labs, Preprint T\'ecnico ZND-12, 2026. DOI: \href{https://doi.org/10.5281/zenodo.25305937}{\texttt{10.5281/zenodo.25305937}}.
+\bibitem{vovk2005algorithmic} V.~Vovk, A.~Gammerman e G.~Shafer, \emph{Algorithmic Learning in a Random World}, Springer, 2005.
+\bibitem{angelopoulos2023gentle} A.~N.~Angelopoulos e S.~Bates, ``Conformal Prediction: A Gentle Introduction'', \emph{Foundations and Trends in Machine Learning}, vol.~16, n.~4, pp.~494--591, 2023.
+\bibitem{geifman2017selective} Y.~Geifman e R.~El-Yaniv, ``Selective Classification for Deep Neural Networks'', em \emph{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, vol.~30, pp.~4878--4887, 2017.
+\end{thebibliography}
+\end{document}

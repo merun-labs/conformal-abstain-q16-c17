@@ -1,0 +1,101 @@
+{
+  "code": "ZND-22",
+  "slug": "conformal-abstain-q16-c17",
+  "z3_lines": [
+    "Z3_VERSION=5.5.0 ELAPSED_MS=2351.6",
+    "  P1 | SAT   | Naive quantile under-coverage       | n=10: naive rank=9 < conformal rank=11",
+    "  P2 | SAT   | Naive uint32 rank multiply wrap     | n=70000 wraps 32-bit product to 63224963",
+    "  P3 | UNSAT | Full-uint32 shift-ceil & 0-wrap     | Exact ceil & 0 uint32 wrap for all n in [1, 2^32-2], alpha in [1..65535]",
+    "  P4 | UNSAT | Finite-sample coverage >= 1-alpha   | k / (n+1) >= (65536 - alpha_q16)/65536 across full [1, 2^32-2]",
+    "  P5 | UNSAT | Small-sample conservative fallback  | For alpha~0.01 & n<=50, k=n+1 forces qhat=1.0 (zero undercoverage)",
+    "  P6 | UNSAT | Selective abstention set soundness  | Auto-resolution iff |C(x)|==1; |C|==0 -> OOD, |C|>=2 -> AMBIGUOUS",
+    "Z3_SUITE_PASS=6/6 (2 SAT + 4 UNSAT)"
+  ],
+  "msvc": {
+    "fnv64": "0x406f160a334b9664",
+    "text_bytes": 919,
+    "rdata_bytes": 0,
+    "funcs": 4,
+    "isa": {
+      "FP": 0,
+      "FMA": 0,
+      "DIV": 0,
+      "CHK": 0,
+      "ABI": 16,
+      "EVEX": 0,
+      "INSNS": 285
+    },
+    "meta": [
+      "BOUNDARY_GUARDS=4/4 FUZZ_L2=10000/10000",
+      "ALPHA=0.1000 qhat_q16=33290 (0.50797 vs fp64=0.50797) | cov=89.68% auto=92.01% SER=2.8801% amb=64 ood=1534",
+      "ALPHA=0.0500 qhat_q16=38385 (0.58571 vs fp64=0.58571) | cov=95.37% auto=93.25% SER=1.1528% amb=638 ood=711",
+      "ALPHA=0.0100 qhat_q16=41983 (0.64061 vs fp64=0.64061) | cov=99.28% auto=94.43% SER=0.1588% amb=1001 ood=113",
+      "MC_AUDIT_OK n_cal=2000 n_test=20000 fnv64=0x406f160a334b9664"
+    ],
+    "stats": {
+      "n": 15,
+      "base_med_ns": 140481.98,
+      "base_p95_ns": 140856.2,
+      "base_max_ns": 140856.2,
+      "cand_med_ns": 6418.73,
+      "cand_p95_ns": 6765.28,
+      "cand_max_ns": 6765.28,
+      "cand_riqr_pct": 2.668129053566661,
+      "base_riqr_pct": 0.29441498475463246,
+      "speedup_med": 21.874758713951206,
+      "ratio_min": 20.713119043114254,
+      "ratio_max": 22.310831997714907,
+      "riqr_pct": 2.0750731065703265,
+      "ci95_lo": 21.74382879739474,
+      "ci95_hi": 22.104669335640267,
+      "pos": 15,
+      "neg": 0,
+      "cliff_delta": 1.0,
+      "wilcoxon_w_pos": 120.0,
+      "p_exact": 6.103515625e-05
+    }
+  },
+  "gcc": {
+    "fnv64": "0x406f160a334b9664",
+    "text_bytes": 1063,
+    "funcs": 4,
+    "isa": {
+      "FP": 0,
+      "FMA": 0,
+      "DIV": 0,
+      "CHK": 0,
+      "ABI": 0,
+      "EVEX": 0,
+      "INSNS": 269
+    },
+    "meta": [
+      "BOUNDARY_GUARDS=4/4 FUZZ_L2=10000/10000",
+      "ALPHA=0.1000 qhat_q16=33290 (0.50797 vs fp64=0.50797) | cov=89.68% auto=92.01% SER=2.8801% amb=64 ood=1534",
+      "ALPHA=0.0500 qhat_q16=38385 (0.58571 vs fp64=0.58571) | cov=95.37% auto=93.25% SER=1.1528% amb=638 ood=711",
+      "ALPHA=0.0100 qhat_q16=41983 (0.64061 vs fp64=0.64061) | cov=99.28% auto=94.43% SER=0.1588% amb=1001 ood=113",
+      "MC_AUDIT_OK n_cal=2000 n_test=20000 fnv64=0x406f160a334b9664"
+    ],
+    "stats": {
+      "n": 15,
+      "base_med_ns": 109238.43,
+      "base_p95_ns": 110427.54,
+      "base_max_ns": 110427.54,
+      "cand_med_ns": 6483.3,
+      "cand_p95_ns": 6555.67,
+      "cand_max_ns": 6555.67,
+      "cand_riqr_pct": 2.250088689402004,
+      "base_riqr_pct": 0.4207676730615768,
+      "speedup_med": 16.879241112712677,
+      "ratio_min": 16.529759734702935,
+      "ratio_max": 17.412709543043675,
+      "riqr_pct": 2.123579788058583,
+      "ci95_lo": 16.755580114223353,
+      "ci95_hi": 17.09430217299159,
+      "pos": 15,
+      "neg": 0,
+      "cliff_delta": 1.0,
+      "wilcoxon_w_pos": 120.0,
+      "p_exact": 6.103515625e-05
+    }
+  }
+}

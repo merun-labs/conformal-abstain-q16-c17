@@ -1,0 +1,8 @@
+Z3_VERSION=5.5.0 ELAPSED_MS=2351.6
+  P1 | SAT   | Naive quantile under-coverage       | n=10: naive rank=9 < conformal rank=11
+  P2 | SAT   | Naive uint32 rank multiply wrap     | n=70000 wraps 32-bit product to 63224963
+  P3 | UNSAT | Full-uint32 shift-ceil & 0-wrap     | Exact ceil & 0 uint32 wrap for all n in [1, 2^32-2], alpha in [1..65535]
+  P4 | UNSAT | Finite-sample coverage >= 1-alpha   | k / (n+1) >= (65536 - alpha_q16)/65536 across full [1, 2^32-2]
+  P5 | UNSAT | Small-sample conservative fallback  | For alpha~0.01 & n<=50, k=n+1 forces qhat=1.0 (zero undercoverage)
+  P6 | UNSAT | Selective abstention set soundness  | Auto-resolution iff |C(x)|==1; |C|==0 -> OOD, |C|>=2 -> AMBIGUOUS
+Z3_SUITE_PASS=6/6 (2 SAT + 4 UNSAT)
