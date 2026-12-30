@@ -1,9 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this artifact or preprint, please cite it as below."
 title: "Selective Abstention and Split Conformal Calibration in Division-Free Q16.16 ISO C17 and Z3"
-version: "1.0.0"
-date-released: "2026-12-29"
+version: "1.0.1"
+date-released: "2026-12-30"
 license: "MIT"
+doi: "10.5281/zenodo.25802180"
+url: "https://doi.org/10.5281/zenodo.25802180"
 repository-code: "https://github.com/merun-labs/conformal-abstain-q16-c17"
 authors:
   - family-names: "Morbeck"
